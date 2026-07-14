@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your account — Essential Beauty</title>
+<meta name="description" content="Request deletion of your Essential Beauty account and associated data.">
+<style>
+  :root {
+    --red: #DA291C;        /* Pantone 485 C — brand red */
+    --red-dark: #B02014;
+    --ink: #1A1A1D;
+    --ink-soft: #6B6B72;
+    --field: #F2F2F4;
+    --hair: #E4E4E8;
+    --ok: #1E8E3E;
+    --err: #C5221F;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    color: var(--ink);
+    background: #FAFAFB;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: var(--red);
+    color: #fff;
+    padding: 28px 20px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.2px; }
+  header p { margin: 6px 0 0; opacity: 0.9; font-size: 14px; }
+  main { max-width: 620px; margin: 0 auto; padding: 24px 20px 60px; }
+  .card {
+    background: #fff;
+    border: 1px solid var(--hair);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  p, li { font-size: 15px; color: var(--ink); }
+  ul { padding-left: 20px; }
+  .muted { color: var(--ink-soft); font-size: 14px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
+  input, textarea {
+    width: 100%;
+    font: inherit;
+    padding: 13px 14px;
+    border: none;
+    background: var(--field);
+    border-radius: 12px;
+    outline: 2px solid transparent;
+    transition: outline-color .15s;
+  }
+  input:focus, textarea:focus { outline-color: var(--red); }
+  textarea { resize: vertical; min-height: 80px; }
+  button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    font: inherit;
+    font-weight: 700;
+    color: #fff;
+    background: var(--red);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--red-dark); }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .status { margin-top: 16px; padding: 14px; border-radius: 12px; font-size: 14px; display: none; }
+  .status.ok  { display: block; background: #E7F4EA; color: var(--ok); }
+  .status.err { display: block; background: #FCE8E6; color: var(--err); }
+  a { color: var(--red); font-weight: 600; }
+  footer { text-align: center; padding: 20px; color: var(--ink-soft); font-size: 13px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Delete your account</h1>
+    <p>Essential Beauty</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>What this does</h2>
+      <p>Use this form to request deletion of your Essential Beauty account and the
+         personal data associated with it. You can also do this in the app under
+         <strong>Settings → Delete account</strong>.</p>
+      <p><strong>Data that is deleted:</strong></p>
+      <ul>
+        <li>Your customer account and profile (name, email, phone, address)</li>
+        <li>Your booking and appointment history</li>
+        <li>Marketing preferences and any linked marketing contact</li>
+      </ul>
+      <p><strong>Data we are required to retain:</strong></p>
+      <ul>
+        <li>Piercing consent &amp; health-declaration records are kept for the period
+            required by state skin-penetration / health regulations, after which they
+            are permanently deleted or de-identified.</li>
+      </ul>
+      <p class="muted">Requests are actioned by salon staff, usually within a few business
+         days. We'll contact you if we need to verify your identity before deleting.</p>
+    </div>
+
+    <div class="card">
+      <h2>Request deletion</h2>
+      <form id="form">
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required>
+
+        <label for="email">Email on your account</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+
+        <label for="member">Member number <span class="muted">(optional, if you know it)</span></label>
+        <input id="member" name="member" type="text" inputmode="numeric">
+
+        <label for="reason">Anything you'd like us to know <span class="muted">(optional)</span></label>
+        <textarea id="reason" name="reason"></textarea>
+
+        <button type="submit" id="submit">Request account deletion</button>
+        <div class="status" id="status"></div>
+      </form>
+      <p class="muted" style="margin-top:18px">
+        Prefer email? Send your name and the email on your account to
+        <a id="mailto" href="mailto:community@essentialbeauty.com.au?subject=Account%20deletion%20request">community@essentialbeauty.com.au</a>.
+      </p>
+    </div>
+  </main>
+
+  <footer>Essential Beauty · essentialbeauty.com.au</footer>
+
+<script>
+  // ---------------------------------------------------------------------------
+  // CONFIG — paste your Supabase project values here (the SAME public anon key
+  // and URL the app already ships; the anon key is safe to expose — the table's
+  // row-level security allows INSERT only, no reads). Find both in the Supabase
+  // dashboard → Project Settings → API.
+  const SUPABASE_URL = "https://ipzauhezsudfzyrielpa.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwemF1aGV6c3VkZnp5cmllbHBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4NjM4NzUsImV4cCI6MjA5NzQzOTg3NX0.LXKGYw3i9uSs7ienjoYtMbnAwqjuX8caQYvE1SfN5JI";
+  // ---------------------------------------------------------------------------
+
+  const form = document.getElementById("form");
+  const statusEl = document.getElementById("status");
+  const submitBtn = document.getElementById("submit");
+
+  function show(kind, msg) {
+    statusEl.className = "status " + kind;
+    statusEl.textContent = msg;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const memberRaw = document.getElementById("member").value.trim();
+    const member = memberRaw ? parseInt(memberRaw.replace(/\D/g, ""), 10) : null;
+
+    submitBtn.disabled = true;
+    show("", "");
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/account_deletion_requests`, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal",
+        },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          shortcuts_customer_number: Number.isFinite(member) ? member : null,
+          source: "web",
+        }),
+      });
+
+      if (res.ok) {
+        form.reset();
+        show("ok", "Thanks — your deletion request has been received. Our team will action it and email you if we need to confirm anything.");
+      } else {
+        throw new Error("HTTP " + res.status);
+      }
+    } catch (err) {
+      show("err", "Sorry, we couldn't submit your request. Please email community@essentialbeauty.com.au and we'll delete your account manually.");
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
